@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双筒液压减振器参数设计计算</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<!-- Chart.js CDN removed: replaced with inline SVG renderer for offline support -->
+<style>
+  :root {
+    --bg: #080a0e;
+    --surface: #0f1218;
+    --surface2: #151820;
+    --border: #252a38;
+    --border-bright: #3a4158;
+    --accent: #e8a020;
+    --accent2: #f0c060;
+    --accent-dim: rgba(232,160,32,0.12);
+    --accent-glow: rgba(232,160,32,0.25);
+    --text: #e8ecf8;
+    --text-dim: #8890a8;
+    --text-bright: #f8fafe;
+    --red: #e05050;
+    --green: #40c080;
+    --blue: #4090e0;
+    --mono: 'JetBrains Mono', monospace;
+    --serif: 'Noto Serif SC', serif;
+    --sans: 'Noto Sans SC', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    min-height: 100vh;
+    background-image:
+      linear-gradient(rgba(232,160,32,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,160,32,0.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0a0c10 0%, #161a24 100%);
+    border-bottom: 1px solid var(--border-bright);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.6);
+  }
+
+  .header-icon {
+    width: 48px; height: 48px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .header-text h1 {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-bright);
+    letter-spacing: 0.02em;
+  }
+
+  .header-text p {
+    font-size: 16px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    margin-top: 2px;
+  }
+
+  .header-badge {
+    margin-left: auto;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* Tabs */
+  .tab-nav {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 8px;
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .tab-btn:hover { color: var(--text); background: var(--surface2); }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+    font-weight: 500;
+    box-shadow: 0 2px 12px var(--accent-glow);
+  }
+
+  .tab-num {
+    font-family: var(--mono);
+    font-size: 14px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  .tab-btn.active .tab-num { background: rgba(0,0,0,0.2); }
+
+  /* Panels */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: flex; flex-direction: column; gap: 20px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-header-icon {
+    width: 28px; height: 28px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: var(--accent);
+  }
+
+  .card-header h2 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-bright);
+  }
+
+  .card-header .formula-ref {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--text-dim);
+    background: var(--border);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .card-body { padding: 20px; }
+
+  /* Input grid */
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .form-label {
+    font-size: 16px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .form-label .sym {
+    color: var(--accent2);
+    font-style: italic;
+  }
+
+  .form-label .unit {
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--border-bright);
+    background: var(--border);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  .form-input {
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    border-radius: 7px;
+    padding: 9px 12px;
+    color: var(--text-bright);
+    font-family: var(--mono);
+    font-size: 18px;
+    width: 100%;
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  .form-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-dim);
+  }
+
+  select.form-input { cursor: pointer; }
+
+  /* Calc button */
+  .calc-btn {
+    padding: 12px 32px;
+    background: var(--accent);
+    color: #000;
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+    box-shadow: 0 2px 16px var(--accent-glow);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .calc-btn:hover {
+    background: var(--accent2);
+    box-shadow: 0 4px 24px rgba(232,160,32,0.4);
+    transform: translateY(-1px);
+  }
+
+  .calc-btn:active { transform: translateY(0); }
+
+  /* Results */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .result-item {
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .result-item::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  .result-item.highlight::before { opacity: 1; background: var(--green); }
+  .result-item.highlight { border-color: rgba(64,192,128,0.3); }
+
+  .result-label {
+    font-size: 16px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    margin-bottom: 6px;
+  }
+
+  .result-label .sym { color: var(--accent2); font-style: italic; }
+
+  .result-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+
+  .result-value.green { color: var(--green); }
+
+  .result-unit {
+    font-size: 16px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* Info box */
+  .info-box {
+    background: var(--accent-dim);
+    border: 1px solid rgba(232,160,32,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 16px;
+    color: var(--accent2);
+    font-family: var(--mono);
+    line-height: 1.7;
+  }
+
+  .info-box b { color: var(--accent); }
+
+  /* Table */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+    font-family: var(--mono);
+  }
+
+  .ref-table th {
+    background: var(--surface2);
+    color: var(--accent2);
+    padding: 10px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .ref-table td {
+    padding: 8px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .ref-table tr:hover td { background: var(--accent-dim); }
+
+  .ref-table td.highlight-cell {
+    background: rgba(64,192,128,0.15);
+    color: var(--green);
+    font-weight: 700;
+    border-color: rgba(64,192,128,0.3);
+  }
+
+  /* Divider */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0;
+  }
+
+  .section-divider span {
+    font-size: 16px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+
+  .section-divider::before, .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Row layout */
+  .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+
+  /* Formula display */
+  .formula-display {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--accent2);
+    letter-spacing: 0.03em;
+    margin-top: 6px;
+  }
+
+  /* Tooltip hint */
+  .hint {
+    font-size: 15px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* Two column layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  
+  /* Mobile responsive */
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    .header { padding: 20px 16px; flex-wrap: wrap; }
+    .header-badge { margin-left: 0; width: 100%; text-align: center; }
+    .main { padding: 20px 12px 40px; }
+    .input-grid { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+    .tab-nav { flex-direction: column; }
+    .tab-btn { padding: 14px 12px; font-size: 17px; justify-content: flex-start; }
+    .sim-layout { grid-template-columns: 1fr; }
+    .comp-select-row { grid-template-columns: 1fr; }
+    .sim-metrics { grid-template-columns: 1fr; }
+  }
+
+  /* Animation */
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .result-item { animation: fadeIn 0.3s ease both; }
+  .result-item:nth-child(1) { animation-delay: 0.05s; }
+  .result-item:nth-child(2) { animation-delay: 0.1s; }
+  .result-item:nth-child(3) { animation-delay: 0.15s; }
+  .result-item:nth-child(4) { animation-delay: 0.2s; }
+  .result-item:nth-child(5) { animation-delay: 0.25s; }
+  .result-item:nth-child(6) { animation-delay: 0.3s; }
+
+  .error-msg {
+    color: var(--red);
+    font-family: var(--mono);
+    font-size: 16px;
+    padding: 8px 12px;
+    background: rgba(224,80,80,0.1);
+    border: 1px solid rgba(224,80,80,0.3);
+    border-radius: 6px;
+    display: none;
+  }
+
+  .error-msg.show { display: block; }
+
+  /* Step indicator */
+  .steps-flow {
+    display: flex;
+    gap: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .step-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 15px;
+    font-family: var(--mono);
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-badge .num {
+    background: var(--accent);
+    color: #000;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ── Simulation tab ─────────────────────────────────────────── */
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .sim-layout { grid-template-columns: 1fr; } }
+
+  .sim-sidebar { display: flex; flex-direction: column; gap: 14px; }
+
+  .sim-param-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .sim-param-title {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    font-size: 16px;
+    font-family: var(--mono);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .sim-param-title.gold  { color: var(--accent2); }
+  .sim-param-title.green { color: var(--green); }
+  .sim-param-title.blue  { color: var(--blue); }
+  .sim-param-title.red   { color: var(--red); }
+
+  .sim-param-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .sim-input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .sim-form-group { display: flex; flex-direction: column; gap: 4px; }
+  .sim-label {
+    font-size: 15px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sim-label .sl { color: var(--accent2); font-style: italic; }
+  .sim-label .su {
+    font-size: 13px;
+    background: var(--border);
+    color: var(--border-bright);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .sim-input {
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 7px 10px;
+    color: var(--text-bright);
+    font-family: var(--mono);
+    font-size: 17px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .sim-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+
+  .sim-run-btn {
+    width: 100%;
+    padding: 11px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+    box-shadow: 0 2px 16px var(--accent-glow);
+  }
+  .sim-run-btn:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 24px rgba(232,160,32,0.4); }
+
+  .sim-main { display: flex; flex-direction: column; gap: 16px; }
+
+  .sim-subtab-nav {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+  .sim-subtab-btn {
+    flex: 1;
+    padding: 8px 6px;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .sim-subtab-btn:hover { color: var(--text); background: var(--surface2); }
+  .sim-subtab-btn.active {
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+
+  .sim-panel { display: none; flex-direction: column; gap: 14px; }
+  .sim-panel.active { display: flex; }
+
+  .sim-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+  }
+  .sim-metric {
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .sim-metric.gr { border-color: rgba(64,192,128,0.4); background: rgba(64,192,128,0.04); }
+  .sim-metric.bl { border-color: rgba(64,144,224,0.4); background: rgba(64,144,224,0.04); }
+  .sim-metric.or { border-color: rgba(232,160,32,0.4); background: rgba(232,160,32,0.04); }
+  .sim-metric.re { border-color: rgba(224,80,80,0.4); background: rgba(224,80,80,0.04); }
+  .sim-metric-label { font-size: 14px; color: var(--text-dim); font-family: var(--mono); margin-bottom: 4px; }
+  .sim-metric-value { font-size: 26px; font-weight: 700; font-family: var(--mono); color: var(--text-bright); }
+  .sim-metric-value.gr { color: var(--green); }
+  .sim-metric-value.bl { color: var(--blue); }
+  .sim-metric-value.or { color: var(--accent2); }
+  .sim-metric-value.re { color: var(--red); }
+  .sim-metric-unit { font-size: 14px; color: var(--text-dim); }
+
+  .sim-chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .sim-chart-title {
+    font-size: 18px;
+    font-weight: 600;
+    font-family: var(--serif);
+    color: var(--text-bright);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sim-chart-title span:last-child { font-size: 15px; color: var(--text-dim); font-family: var(--mono); font-weight: 400; }
+
+  .sim-placeholder {
+    background: var(--surface);
+    border: 1px dashed var(--border-bright);
+    border-radius: 10px;
+    padding: 48px;
+    text-align: center;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 17px;
+    line-height: 2.2;
+  }
+  .sim-placeholder .big { font-size: 40px; opacity: 0.2; margin-bottom: 8px; }
+
+  .sim-infobox {
+    background: rgba(64,144,224,0.06);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 7px 7px 0;
+    padding: 10px 14px;
+    font-size: 16px;
+    font-family: var(--mono);
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+  .sim-infobox b { color: var(--accent2); }
+
+  .comp-select-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 700px) { .comp-select-row { grid-template-columns: 1fr; } }
+
+  select.sim-input { cursor: pointer; }
+user-select: none
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🔧</div>
+  <div class="header-text">
+    <h1>双筒液压减振器主要参数设计计算</h1>
+    <p>Automotive Shock Absorber Design · 汽车设计第6版 §7 · 式(7-46)～式(7-53)</p>
+  </div>
+  <div class="header-badge">OFFLINE TOOL</div>
+</div>
+
+<div class="main">
+
+  <!-- Flow hint -->
+  <div class="steps-flow">
+    <div class="step-badge"><span class="num">1</span>基本参数 & 阻尼特性</div>
+    <div class="step-arrow">→</div>
+    <div class="step-badge"><span class="num">2</span>阻尼系数 & 安装方式</div>
+    <div class="step-arrow">→</div>
+    <div class="step-badge"><span class="num">3</span>卸荷速度 & 最大阻力</div>
+    <div class="step-arrow">→</div>
+    <div class="step-badge"><span class="num">4</span>工作缸直径</div>
+    <div class="step-arrow">→</div>
+    <div class="step-badge"><span class="num">5</span>特性仿真</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('tab1',this)">
+      <span>阻尼特性</span><span class="tab-num">7-46 / 7-47</span>
+    </button>
+    <button class="tab-btn" onclick="showTab('tab2',this)">
+      <span>阻尼比 & 阻尼系数</span><span class="tab-num">7-48 / 7-49~51</span>
+    </button>
+    <button class="tab-btn" onclick="showTab('tab3',this)">
+      <span>卸荷 & 工作缸</span><span class="tab-num">7-52 / 7-53</span>
+    </button>
+    <button class="tab-btn" onclick="showTab('tab4',this)">
+      <span>规格参考表</span><span class="tab-num">表7-4 / 7-5</span>
+    </button>
+    <button class="tab-btn" onclick="showTab('tab5',this)">
+      <span>特性仿真</span><span class="tab-num">F-v / F-s</span>
+    </button>
+  </div>
+
+  <!-- TAB 1: 阻尼特性 -->
+  <div id="tab1" class="tab-panel active">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">📐</div>
+        <h2>阻尼力计算</h2>
+        <span class="formula-ref">式 7-46 &nbsp; F = δv<sup>n</sup></span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="info-box">
+          <b>说明：</b>减振器的阻力 F 与振动速度 v 之间的关系式。减振器打开前，n = 1（线性关系）。δ 为阻尼系数，n 为速度指数。
+        </div>
+        <div class="input-grid">
+          <div class="form-group">
+            <div class="form-label"><span class="sym">δ</span> 阻尼系数 <span class="unit">N·s/m</span></div>
+            <input type="number" class="form-input" id="f_delta" placeholder="e.g. 3500" step="any">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">v</span> 振动速度 <span class="unit">m/s</span></div>
+            <input type="number" class="form-input" id="f_v" placeholder="e.g. 0.3" step="any">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">n</span> 速度指数 <span class="unit">—</span></div>
+            <input type="number" class="form-input" id="f_n" value="1" step="any" placeholder="1 (线性)">
+            <div class="hint">减振器打开前取 n = 1</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="calc-btn" onclick="calcF()">▶ 计算阻力 F</button>
+          <div id="f_error" class="error-msg"></div>
+        </div>
+        <div id="f_results" class="results-grid" style="display:none">
+          <div class="result-item highlight">
+            <div class="result-label"><span class="sym">F</span> 阻力</div>
+            <div class="result-value green" id="r_F">—</div>
+            <div class="result-unit">N</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">📏</div>
+        <h2>由阻力和速度反推阻尼系数</h2>
+        <span class="formula-ref">式 7-47 &nbsp; δ = F / v</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="info-box">
+          <b>说明：</b>各段特性曲线的斜率即为减振器的阻尼系数。通常压缩行程 δ<sub>y</sub> = F<sub>y</sub>/v<sub>y</sub>，伸张行程 δ<sub>s</sub> = F<sub>s</sub>/v<sub>s</sub>，两者并不相等。
+        </div>
+        <div class="two-col">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="section-divider"><span>压缩行程</span></div>
+            <div class="input-grid" style="grid-template-columns:1fr 1fr;">
+              <div class="form-group">
+                <div class="form-label"><span class="sym">F<sub>y</sub></span> 阻力 <span class="unit">N</span></div>
+                <input type="number" class="form-input" id="d_Fy" placeholder="e.g. 800" step="any">
+              </div>
+              <div class="form-group">
+                <div class="form-label"><span class="sym">v<sub>y</sub></span> 速度 <span class="unit">m/s</span></div>
+                <input type="number" class="form-input" id="d_vy" placeholder="e.g. 0.3" step="any">
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="section-divider"><span>伸张行程</span></div>
+            <div class="input-grid" style="grid-template-columns:1fr 1fr;">
+              <div class="form-group">
+                <div class="form-label"><span class="sym">F<sub>s</sub></span> 阻力 <span class="unit">N</span></div>
+                <input type="number" class="form-input" id="d_Fs" placeholder="e.g. 2400" step="any">
+              </div>
+              <div class="form-group">
+                <div class="form-label"><span class="sym">v<sub>s</sub></span> 速度 <span class="unit">m/s</span></div>
+                <input type="number" class="form-input" id="d_vs" placeholder="e.g. 0.3" step="any">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="calc-btn" onclick="calcDelta()">▶ 计算阻尼系数 δ</button>
+          <div id="d_error" class="error-msg"></div>
+        </div>
+        <div id="d_results" class="results-grid" style="display:none">
+          <div class="result-item">
+            <div class="result-label"><span class="sym">δ<sub>y</sub></span> 压缩行程阻尼系数</div>
+            <div class="result-value" id="r_dy">—</div>
+            <div class="result-unit">N·s/m</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label"><span class="sym">δ<sub>s</sub></span> 伸张行程阻尼系数</div>
+            <div class="result-value" id="r_ds">—</div>
+            <div class="result-unit">N·s/m</div>
+          </div>
+          <div class="result-item highlight">
+            <div class="result-label"><span class="sym">δ<sub>s</sub>/δ<sub>y</sub></span> 阻尼系数比</div>
+            <div class="result-value green" id="r_ratio">—</div>
+            <div class="result-unit">建议约 2.0 ~ 4.0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab1 -->
+
+  <!-- TAB 2: 阻尼比 & 阻尼系数 -->
+  <div id="tab2" class="tab-panel">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">🎚️</div>
+        <h2>阻尼比 ψ</h2>
+        <span class="formula-ref">式 7-48 &nbsp; ψ = δ / (2√(cm<sub>s</sub>))</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="info-box">
+          <b>设计参考：</b>无内摩擦弹性元件悬架 ψ = 0.25~0.35；有内摩擦弹性元件悬架 ψ 取小些；行驶路面较差的汽车 ψ &gt; 0.3；压缩行程 ψ<sub>y</sub> = (0.25~0.5)ψ<sub>s</sub>；为避免碰撞车架 ψ<sub>y</sub> = 0.5ψ<sub>s</sub>。
+        </div>
+        <div class="input-grid">
+          <div class="form-group">
+            <div class="form-label"><span class="sym">δ</span> 阻尼系数 <span class="unit">N·s/m</span></div>
+            <input type="number" class="form-input" id="psi_delta" placeholder="e.g. 3500" step="any">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">c</span> 悬架垂直刚度 <span class="unit">N/m</span></div>
+            <input type="number" class="form-input" id="psi_c" placeholder="e.g. 18000" step="any">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">m<sub>s</sub></span> 簧上质量 <span class="unit">kg</span></div>
+            <input type="number" class="form-input" id="psi_ms" placeholder="e.g. 400" step="any">
+          </div>
+        </div>
+        <div class="row">
+          <button class="calc-btn" onclick="calcPsi()">▶ 计算阻尼比 ψ</button>
+          <div id="psi_error" class="error-msg"></div>
+        </div>
+        <div id="psi_results" class="results-grid" style="display:none">
+          <div class="result-item highlight">
+            <div class="result-label"><span class="sym">ψ</span> 阻尼比</div>
+            <div class="result-value green" id="r_psi">—</div>
+            <div class="result-unit">建议 0.25 ~ 0.35</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label"><span class="sym">ω</span> 固有频率</div>
+            <div class="result-value" id="r_omega">—</div>
+            <div class="result-unit">rad/s</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">评价</div>
+            <div class="result-value" id="r_psi_eval" style="font-size:15px;"></div>
+            <div class="result-unit" id="r_psi_desc">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">⚙️</div>
+        <h2>由设计参数反求阻尼系数 δ</h2>
+        <span class="formula-ref">式 7-49 / 7-50 / 7-51</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="form-group">
+          <div class="form-label">减振器安装方式</div>
+          <select class="form-input" id="install_type" onchange="updateInstallHint()">
+            <option value="a">图7-65a：竖直安装（δ = 2ψm_s ω n²/a²）</option>
+            <option value="b">图7-65b：倾斜安装，连接于下横臂（δ = 2ψm_s ω n²/(a²cos²α)）</option>
+            <option value="c">图7-65c：倾斜安装，连接于车身（δ = 2ψm_s ω /cos²α）</option>
+          </select>
+        </div>
+        <div id="install_hint" class="formula-display">δ = 2ψm_s ω n² / a²</div>
+        <div class="input-grid">
+          <div class="form-group">
+            <div class="form-label"><span class="sym">ψ</span> 阻尼比 <span class="unit">—</span></div>
+            <input type="number" class="form-input" id="inst_psi" placeholder="e.g. 0.3" step="any">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">m<sub>s</sub></span> 簧上质量 <span class="unit">kg</span></div>
+            <input type="number" class="form-input" id="inst_ms" placeholder="e.g. 400" step="any">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">ω</span> 悬架固有频率 <span class="unit">rad/s</span></div>
+            <input type="number" class="form-input" id="inst_omega" placeholder="e.g. 6.7" step="any">
+          </div>
+          <div class="form-group" id="grp_n">
+            <div class="form-label"><span class="sym">n</span> 下臂臂长 <span class="unit">m</span></div>
+            <input type="number" class="form-input" id="inst_n" placeholder="e.g. 0.35" step="any">
+          </div>
+          <div class="form-group" id="grp_a">
+            <div class="form-label"><span class="sym">a</span> 减振器连接点到铰接点距 <span class="unit">m</span></div>
+            <input type="number" class="form-input" id="inst_a" placeholder="e.g. 0.25" step="any">
+          </div>
+          <div class="form-group" id="grp_alpha" style="display:none">
+            <div class="form-label"><span class="sym">α</span> 轴线与铅垂线夹角 <span class="unit">°</span></div>
+            <input type="number" class="form-input" id="inst_alpha" placeholder="e.g. 15" step="any">
+          </div>
+        </div>
+        <div class="row">
+          <button class="calc-btn" onclick="calcInstall()">▶ 计算阻尼系数 δ</button>
+          <div id="inst_error" class="error-msg"></div>
+        </div>
+        <div id="inst_results" class="results-grid" style="display:none">
+          <div class="result-item highlight">
+            <div class="result-label"><span class="sym">δ</span> 阻尼系数</div>
+            <div class="result-value green" id="r_inst_delta">—</div>
+            <div class="result-unit">N·s/m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab2 -->
+
+  <!-- TAB 3: 卸荷 & 工作缸 -->
+  <div id="tab3" class="tab-panel">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">💨</div>
+        <h2>卸荷速度 v<sub>x</sub> & 最大卸荷力 F<sub>0</sub></h2>
+        <span class="formula-ref">式 7-52 &nbsp; v<sub>x</sub> = Aωacosα / n</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="info-box">
+          <b>说明：</b>减振器安装如图7-65b时适用。卸荷速度 v<sub>x</sub> 一般为 <b>0.15~0.30 m/s</b>；车身振幅 A 取 <b>±40 mm</b>；ω 为悬架振动固有频率（悬架偏频）。最大卸荷力 F<sub>0</sub> = δ<sub>s</sub> · v<sub>x</sub>。
+        </div>
+        <div class="input-grid">
+          <div class="form-group">
+            <div class="form-label"><span class="sym">A</span> 车身振幅 <span class="unit">m</span></div>
+            <input type="number" class="form-input" id="vx_A" value="0.04" step="any" placeholder="0.04">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">ω</span> 悬架固有频率 <span class="unit">rad/s</span></div>
+            <input type="number" class="form-input" id="vx_omega" placeholder="e.g. 6.7" step="any">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">a</span> 减振器连接点到铰接点距 <span class="unit">m</span></div>
+            <input type="number" class="form-input" id="vx_a" placeholder="e.g. 0.25" step="any">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">α</span> 轴线与铅垂线夹角 <span class="unit">°</span></div>
+            <input type="number" class="form-input" id="vx_alpha" value="0" step="any" placeholder="0">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">n</span> 下臂臂长 <span class="unit">m</span></div>
+            <input type="number" class="form-input" id="vx_n" placeholder="e.g. 0.35" step="any">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">δ<sub>s</sub></span> 伸张行程阻尼系数 <span class="unit">N·s/m</span></div>
+            <input type="number" class="form-input" id="vx_ds" placeholder="e.g. 4000" step="any">
+          </div>
+        </div>
+        <div class="row">
+          <button class="calc-btn" onclick="calcVx()">▶ 计算卸荷参数</button>
+          <div id="vx_error" class="error-msg"></div>
+        </div>
+        <div id="vx_results" class="results-grid" style="display:none">
+          <div class="result-item highlight">
+            <div class="result-label"><span class="sym">v<sub>x</sub></span> 卸荷速度</div>
+            <div class="result-value green" id="r_vx">—</div>
+            <div class="result-unit">m/s（建议 0.15~0.30）</div>
+          </div>
+          <div class="result-item highlight">
+            <div class="result-label"><span class="sym">F<sub>0</sub></span> 最大卸荷力</div>
+            <div class="result-value green" id="r_F0">—</div>
+            <div class="result-unit">N</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label">卸荷速度评价</div>
+            <div class="result-value" id="r_vx_eval" style="font-size:15px;"></div>
+            <div class="result-unit" id="r_vx_desc">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">🔩</div>
+        <h2>工作缸直径 D</h2>
+        <span class="formula-ref">式 7-53 &nbsp; D = √(4F<sub>0</sub> / π[p](1−λ²))</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="info-box">
+          <b>参数说明：</b>[p] 为工作缸最大允许压力，取 <b>3~4 MPa</b>；λ 为连杆直径与缸筒直径之比，双筒式取 <b>0.40~0.50</b>，单筒式取 <b>0.30~0.35</b>。
+        </div>
+        <div class="input-grid">
+          <div class="form-group">
+            <div class="form-label"><span class="sym">F<sub>0</sub></span> 最大卸荷力 <span class="unit">N</span></div>
+            <input type="number" class="form-input" id="D_F0" placeholder="e.g. 1200" step="any">
+            <div class="hint">可由上方卸荷计算获取</div>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">[p]</span> 最大允许压力 <span class="unit">MPa</span></div>
+            <input type="number" class="form-input" id="D_p" value="3.5" step="any" placeholder="3~4">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span class="sym">λ</span> 连杆直径/缸筒直径 <span class="unit">—</span></div>
+            <input type="number" class="form-input" id="D_lambda" value="0.45" step="any" placeholder="0.40~0.50">
+          </div>
+        </div>
+        <div class="row">
+          <button class="calc-btn" onclick="calcD()">▶ 计算工作缸直径 D</button>
+          <div id="D_error" class="error-msg"></div>
+        </div>
+        <div id="D_results" class="results-grid" style="display:none">
+          <div class="result-item highlight">
+            <div class="result-label"><span class="sym">D</span> 计算工作缸直径</div>
+            <div class="result-value green" id="r_D_calc">—</div>
+            <div class="result-unit">mm</div>
+          </div>
+          <div class="result-item highlight">
+            <div class="result-label"><span class="sym">D</span> 选用标准规格</div>
+            <div class="result-value green" id="r_D_std">—</div>
+            <div class="result-unit">mm (向上取标准值)</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label"><span class="sym">D<sub>c</sub></span> 储液缸直径</div>
+            <div class="result-value" id="r_Dc">—</div>
+            <div class="result-unit">mm (1.35~1.50×D)</div>
+          </div>
+          <div class="result-item">
+            <div class="result-label"><span class="sym">d</span> 连杆直径</div>
+            <div class="result-value" id="r_d">—</div>
+            <div class="result-unit">mm (λ × D)</div>
+          </div>
+        </div>
+        <div id="D_table_hint" style="display:none" class="info-box">
+          <b>提示：</b>已在规格参考表中标记对应的额定阻尼力范围，请切换至「规格参考表」标签查看。
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab3 -->
+
+  <!-- TAB 4: 参考表 -->
+  <div id="tab4" class="tab-panel">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">📋</div>
+        <h2>表7-4 双筒式减振器最大外径尺寸参考值</h2>
+        <span class="formula-ref">单位：mm</span>
+      </div>
+      <div class="card-body">
+        <div style="overflow-x:auto;">
+          <table class="ref-table" id="table74">
+            <thead>
+              <tr>
+                <th>工作缸直径 D</th>
+                <th>20</th><th>25</th><th>27</th><th>30</th><th>32</th>
+                <th>35</th><th>40</th><th>45</th><th>50</th><th>65</th><th>70</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>储液缸最大外径 D<sub>c</sub></td>
+                <td>34</td><td>45</td><td>46</td><td>46</td><td>55</td>
+                <td>58</td><td>63</td><td>68</td><td>78</td><td>88</td><td>95</td>
+              </tr>
+              <tr>
+                <td>防尘罩最大外径 D<sub>0</sub></td>
+                <td>49</td><td>54</td><td>56</td><td>56</td><td>67</td>
+                <td>70</td><td>75</td><td>80</td><td>90</td><td>102</td><td>110</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">📋</div>
+        <h2>表7-5 减振器额定阻尼力范围</h2>
+        <span class="formula-ref">速度 0.52 m/s，温度 20°C</span>
+      </div>
+      <div class="card-body">
+        <div style="overflow-x:auto;">
+          <table class="ref-table" id="table75">
+            <thead>
+              <tr>
+                <th>工作缸直径/mm</th>
+                <th>复原阻尼力/N</th>
+                <th>压缩阻尼力/N</th>
+                <th>工作缸直径/mm</th>
+                <th>复原阻尼力/N</th>
+                <th>压缩阻尼力/N</th>
+              </tr>
+            </thead>
+            <tbody id="table75_body">
+              <tr><td>20</td><td>200～1600</td><td>100～800</td><td>40</td><td>1600～10000</td><td>400～2200</td></tr>
+              <tr><td>25</td><td>500～2000</td><td>150～900</td><td>45</td><td>2500～15000</td><td>500～2500</td></tr>
+              <tr><td>27</td><td>700～3000</td><td>150～1000</td><td>50</td><td>4000～18000</td><td>700～2800</td></tr>
+              <tr><td>30</td><td>1000～3500</td><td>200～1200</td><td>65</td><td>5000～20000</td><td>1000～3600</td></tr>
+              <tr><td>32</td><td>1000～4000</td><td>200～1400</td><td>70</td><td>5000～25000</td><td>1000～10000</td></tr>
+              <tr><td>35</td><td>1200～5000</td><td>400～1800</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab4 -->
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- TAB 5: 特性仿真                                           -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="tab5" class="tab-panel">
+
+    <div class="sim-layout">
+
+      <!-- ─── LEFT SIDEBAR: Parameters ─── -->
+      <div class="sim-sidebar">
+
+        <div class="sim-param-group">
+          <div class="sim-param-title gold">🔩 结构参数</div>
+          <div class="sim-param-body">
+            <div class="sim-input-row">
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">D<sub>p</sub></span> 工作缸径 <span class="su">mm</span></div>
+                <input class="sim-input" type="number" id="s_Dp" value="30" min="15" max="80" step="0.5">
+              </div>
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">d<sub>r</sub></span> 活塞杆径 <span class="su">mm</span></div>
+                <input class="sim-input" type="number" id="s_Dr" value="12" min="5" max="40" step="0.5">
+              </div>
+            </div>
+            <div class="sim-input-row">
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">ρ</span> 油密度 <span class="su">kg/m³</span></div>
+                <input class="sim-input" type="number" id="s_rho" value="900" min="700" max="1100">
+              </div>
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">F<sub>fr</sub></span> 摩擦力 <span class="su">N</span></div>
+                <input class="sim-input" type="number" id="s_Ffr" value="30" min="0" max="300">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-param-group">
+          <div class="sim-param-title green">🟢 复原阀 (活塞节流孔)</div>
+          <div class="sim-param-body">
+            <div class="sim-input-row">
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">d<sub>f</sub></span> 孔径 <span class="su">mm</span></div>
+                <input class="sim-input" type="number" id="s_df" value="1.5" min="0.3" max="5" step="0.1">
+              </div>
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">n<sub>f</sub></span> 孔数 <span class="su">个</span></div>
+                <input class="sim-input" type="number" id="s_nf" value="4" min="1" max="12">
+              </div>
+            </div>
+            <div class="sim-input-row">
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">C<sub>df</sub></span> 流量系数 <span class="su">—</span></div>
+                <input class="sim-input" type="number" id="s_Cdf" value="0.62" min="0.3" max="0.9" step="0.01">
+              </div>
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">k<sub>f</sub></span> 阀片柔度 <span class="su">×10⁻⁹</span></div>
+                <input class="sim-input" type="number" id="s_kf" value="5" min="0" max="100" step="1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-param-group">
+          <div class="sim-param-title blue">🔵 压缩阀 (底阀节流孔)</div>
+          <div class="sim-param-body">
+            <div class="sim-input-row">
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">d<sub>y</sub></span> 孔径 <span class="su">mm</span></div>
+                <input class="sim-input" type="number" id="s_dy" value="0.8" min="0.2" max="5" step="0.1">
+              </div>
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">n<sub>y</sub></span> 孔数 <span class="su">个</span></div>
+                <input class="sim-input" type="number" id="s_ny" value="4" min="1" max="12">
+              </div>
+            </div>
+            <div class="sim-input-row">
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">C<sub>dy</sub></span> 流量系数 <span class="su">—</span></div>
+                <input class="sim-input" type="number" id="s_Cdy" value="0.67" min="0.3" max="0.9" step="0.01">
+              </div>
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">k<sub>y</sub></span> 阀片柔度 <span class="su">×10⁻⁹</span></div>
+                <input class="sim-input" type="number" id="s_ky" value="2" min="0" max="100" step="1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-param-group">
+          <div class="sim-param-title" style="color:var(--accent2)">⚡ 激励参数</div>
+          <div class="sim-param-body">
+            <div class="sim-input-row">
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">V<sub>max</sub></span> 峰值速度 <span class="su">m/s</span></div>
+                <input class="sim-input" type="number" id="s_Vmax" value="0.52" min="0.05" max="2" step="0.01">
+              </div>
+              <div class="sim-form-group">
+                <div class="sim-label"><span class="sl">f</span> 激励频率 <span class="su">Hz</span></div>
+                <input class="sim-input" type="number" id="s_freq" value="1.0" min="0.1" max="10" step="0.1">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="sim-run-btn" onclick="runSim5()">▶ 运行仿真</button>
+
+        <div id="sim-error" style="display:none;background:rgba(224,80,80,0.12);border:1px solid #e05050;border-radius:8px;padding:10px 14px;font-family:var(--mono);font-size:14px;color:#e05050;word-break:break-all;"></div>
+
+        <div class="sim-infobox">
+          <b>双筒减振器模型：</b><br>
+          复原行程：油液从下腔通过活塞节流孔流向上腔，阻力由节流压差×活塞面积决定。<br>
+          压缩行程：活塞杆侵入体积通过底阀节流孔排入储油缸，产生压缩阻力。
+        </div>
+
+      </div><!-- /sim-sidebar -->
+
+      <!-- ─── RIGHT MAIN: Charts ─── -->
+      <div class="sim-main">
+
+        <!-- Sub-tabs -->
+        <div class="sim-subtab-nav">
+          <button class="sim-subtab-btn active" onclick="showSimTab('st1',this)">📈 速度特性 F-v</button>
+          <button class="sim-subtab-btn" onclick="showSimTab('st2',this)">📊 示功图 F-s</button>
+          <button class="sim-subtab-btn" onclick="showSimTab('st3',this)">🔬 参数影响分析</button>
+        </div>
+
+        <!-- ST1: F-v -->
+        <div class="sim-panel active" id="st1">
+          <div id="st1-ph">
+            <div class="sim-placeholder">
+              <div class="big">📈</div>
+              点击「运行仿真」查看<br><strong>阻力—速度特性曲线（F-v）</strong>
+            </div>
+          </div>
+          <div id="st1-res" style="display:none; flex-direction:column; gap:14px;">
+            <div class="sim-metrics" id="st1-metrics"></div>
+            <div class="sim-chart-wrap">
+              <div class="sim-chart-title">
+                <span>阻尼力—速度特性（F-v 特性曲线）</span>
+                <span>复原行程(+) · 压缩行程(−)</span>
+              </div>
+              <div id="fv-chart-wrap" style="width:100%;min-height:220px;"></div>
+            </div>
+            <div class="sim-infobox">
+              <b>物理解释：</b>
+              速度特性曲线非线性。低速段节流阀片未开启，以常通孔节流为主（斜率较大）；随速度增大，阀片压差升高并产生弹性变形，节流面积增大，曲线斜率逐渐减小，呈现特征性"上翘"形态。
+              复原阻力远大于压缩阻力（典型比值 2∶1 ～ 4∶1），可在参数比较中调节阀孔径直观验证。
+            </div>
+          </div>
+        </div>
+
+        <!-- ST2: F-s -->
+        <div class="sim-panel" id="st2">
+          <div id="st2-ph">
+            <div class="sim-placeholder">
+              <div class="big">📊</div>
+              点击「运行仿真」查看<br><strong>阻力—位移特性（示功图 F-s）</strong>
+            </div>
+          </div>
+          <div id="st2-res" style="display:none; flex-direction:column; gap:14px;">
+            <div class="sim-chart-wrap">
+              <div class="sim-chart-title">
+                <span>阻尼力—位移特性（示功图）</span>
+                <span>正弦激励 · 完整循环</span>
+              </div>
+              <div id="fs-chart-wrap" style="width:100%;min-height:220px;"></div>
+            </div>
+            <div class="sim-infobox">
+              <b>示功图说明：</b>
+              示功图为阻尼力与活塞位移构成的封闭环，环面积即为单次循环耗散的能量（阻尼功）。
+              图形上下不对称反映了复原阻力大于压缩阻力的特性。实线为复原行程（力为正），虚线为压缩行程（力为负）。
+              图形饱满、无明显畸变说明减振器工作正常。
+            </div>
+          </div>
+        </div>
+
+        <!-- ST3: Parameter comparison -->
+        <div class="sim-panel" id="st3">
+          <div class="sim-chart-wrap">
+            <div class="sim-chart-title" style="margin-bottom:12px;">
+              <span>参数影响对比分析</span>
+            </div>
+            <div class="comp-select-row">
+              <div class="sim-form-group">
+                <div class="sim-label" style="margin-bottom:4px;">选择对比参数</div>
+                <select class="sim-input" id="comp5-param" onchange="updateComp5Fields()">
+                  <option value="df">复原阀孔径 d_f (mm)</option>
+                  <option value="dy">压缩阀孔径 d_y (mm)</option>
+                  <option value="Dr">活塞杆径 d_r (mm)</option>
+                  <option value="kf">复原阀片柔度 k_f</option>
+                  <option value="ky">压缩阀片柔度 k_y</option>
+                  <option value="nf">复原阀孔数 n_f</option>
+                </select>
+              </div>
+              <div class="sim-form-group">
+                <div class="sim-label" style="margin-bottom:4px;color:var(--green);">■ 曲线 A（低值）</div>
+                <input class="sim-input" type="number" id="comp5-va" value="1.2" step="0.1">
+              </div>
+              <div class="sim-form-group">
+                <div class="sim-label" style="margin-bottom:4px;color:var(--blue);">■ 曲线 B（高值）</div>
+                <input class="sim-input" type="number" id="comp5-vb" value="1.8" step="0.1">
+              </div>
+            </div>
+            <button class="sim-run-btn" style="margin-bottom:12px;" onclick="runComp5()">▶ 对比计算</button>
+          </div>
+
+          <div id="st3-ph">
+            <div class="sim-placeholder">
+              <div class="big">≋</div>
+              设置对比参数后点击「对比计算」<br>查看参数变化对特性曲线的影响
+            </div>
+          </div>
+          <div id="st3-res" style="display:none; flex-direction:column; gap:14px;">
+            <div class="sim-chart-wrap">
+              <div class="sim-chart-title" id="comp5-title">参数影响对比</div>
+              <div id="comp-chart-wrap" style="width:100%;min-height:220px;"></div>
+            </div>
+            <div class="sim-metrics" id="comp5-metrics"></div>
+            <div class="sim-infobox" id="comp5-info"></div>
+          </div>
+        </div>
+
+      </div><!-- /sim-main -->
+    </div><!-- /sim-layout -->
+
+  </div><!-- /tab5 -->
+
+</div><!-- /main -->
+
+<script>
+const STD_DIAMETERS = [20, 25, 27, 30, 32, 35, 40, 45, 50, 65, 70];
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = '⚠ ' + msg;
+  el.classList.add('show');
+}
+
+function clearError(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function fmt(v, dec=3) {
+  if (v === null || isNaN(v)) return '—';
+  return parseFloat(v.toFixed(dec)).toString();
+}
+
+// Tab1: F = δv^n
+function calcF() {
+  clearError('f_error');
+  const delta = parseFloat(document.getElementById('f_delta').value);
+  const v = parseFloat(document.getElementById('f_v').value);
+  const n = parseFloat(document.getElementById('f_n').value) || 1;
+  if (isNaN(delta) || isNaN(v)) return showError('f_error','请填写 δ 和 v');
+  if (delta <= 0 || v < 0) return showError('f_error','参数值须为正数');
+  const F = delta * Math.pow(v, n);
+  document.getElementById('r_F').textContent = fmt(F, 1);
+  document.getElementById('f_results').style.display = 'grid';
+}
+
+// Tab1: δ = F/v
+function calcDelta() {
+  clearError('d_error');
+  const Fy = parseFloat(document.getElementById('d_Fy').value);
+  const vy = parseFloat(document.getElementById('d_vy').value);
+  const Fs = parseFloat(document.getElementById('d_Fs').value);
+  const vs = parseFloat(document.getElementById('d_vs').value);
+  if ((isNaN(Fy)||isNaN(vy)) && (isNaN(Fs)||isNaN(vs)))
+    return showError('d_error','至少填写压缩或伸张行程的 F 和 v');
+  let dy = NaN, ds = NaN;
+  if (!isNaN(Fy) && !isNaN(vy) && vy > 0) dy = Fy / vy;
+  if (!isNaN(Fs) && !isNaN(vs) && vs > 0) ds = Fs / vs;
+  document.getElementById('r_dy').textContent = isNaN(dy) ? '—' : fmt(dy, 1);
+  document.getElementById('r_ds').textContent = isNaN(ds) ? '—' : fmt(ds, 1);
+  let ratio = (!isNaN(dy) && !isNaN(ds) && dy > 0) ? ds/dy : NaN;
+  document.getElementById('r_ratio').textContent = isNaN(ratio) ? '—' : fmt(ratio, 2);
+  document.getElementById('d_results').style.display = 'grid';
+}
+
+// Tab2: ψ
+function calcPsi() {
+  clearError('psi_error');
+  const delta = parseFloat(document.getElementById('psi_delta').value);
+  const c = parseFloat(document.getElementById('psi_c').value);
+  const ms = parseFloat(document.getElementById('psi_ms').value);
+  if (isNaN(delta)||isNaN(c)||isNaN(ms)) return showError('psi_error','请填写所有参数');
+  if (c <= 0 || ms <= 0) return showError('psi_error','c 和 m_s 须大于零');
+  const omega = Math.sqrt(c / ms);
+  const psi = delta / (2 * Math.sqrt(c * ms));
+  document.getElementById('r_psi').textContent = fmt(psi, 4);
+  document.getElementById('r_omega').textContent = fmt(omega, 3);
+  // Evaluate
+  let evalText, evalDesc;
+  if (psi < 0.2) { evalText = '偏小'; evalDesc = '振动衰减慢，舒适性差'; }
+  else if (psi <= 0.35) { evalText = '✓ 良好'; evalDesc = '推荐范围 0.25~0.35'; }
+  else if (psi <= 0.5) { evalText = '偏大'; evalDesc = '路面冲击较大，偏硬'; }
+  else { evalText = '过大'; evalDesc = '悬架过硬，影响舒适性'; }
+  document.getElementById('r_psi_eval').textContent = evalText;
+  document.getElementById('r_psi_desc').textContent = evalDesc;
+  document.getElementById('psi_results').style.display = 'grid';
+}
+
+// Tab2: Install type
+function updateInstallHint() {
+  const t = document.getElementById('install_type').value;
+  const hint = document.getElementById('install_hint');
+  const grpAlpha = document.getElementById('grp_alpha');
+  const grpN = document.getElementById('grp_n');
+  const grpA = document.getElementById('grp_a');
+  if (t === 'a') {
+    hint.textContent = 'δ = 2ψ · m_s · ω · n² / a²';
+    grpAlpha.style.display = 'none';
+    grpN.style.display = '';
+    grpA.style.display = '';
+  } else if (t === 'b') {
+    hint.textContent = 'δ = 2ψ · m_s · ω · n² / (a² · cos²α)';
+    grpAlpha.style.display = '';
+    grpN.style.display = '';
+    grpA.style.display = '';
+  } else {
+    hint.textContent = 'δ = 2ψ · m_s · ω / cos²α';
+    grpAlpha.style.display = '';
+    grpN.style.display = 'none';
+    grpA.style.display = 'none';
+  }
+}
+
+function calcInstall() {
+  clearError('inst_error');
+  const t = document.getElementById('install_type').value;
+  const psi = parseFloat(document.getElementById('inst_psi').value);
+  const ms = parseFloat(document.getElementById('inst_ms').value);
+  const omega = parseFloat(document.getElementById('inst_omega').value);
+  if (isNaN(psi)||isNaN(ms)||isNaN(omega)) return showError('inst_error','请填写 ψ、m_s、ω');
+
+  let delta;
+  if (t === 'a') {
+    const n = parseFloat(document.getElementById('inst_n').value);
+    const a = parseFloat(document.getElementById('inst_a').value);
+    if (isNaN(n)||isNaN(a)||a===0) return showError('inst_error','请填写 n 和 a（a≠0）');
+    delta = 2 * psi * ms * omega * n*n / (a*a);
+  } else if (t === 'b') {
+    const n = parseFloat(document.getElementById('inst_n').value);
+    const a = parseFloat(document.getElementById('inst_a').value);
+    const alpha = parseFloat(document.getElementById('inst_alpha').value) || 0;
+    if (isNaN(n)||isNaN(a)||a===0) return showError('inst_error','请填写 n 和 a（a≠0）');
+    const cosA = Math.cos(alpha * Math.PI / 180);
+    delta = 2 * psi * ms * omega * n*n / (a*a * cosA*cosA);
+  } else {
+    const alpha = parseFloat(document.getElementById('inst_alpha').value) || 0;
+    const cosA = Math.cos(alpha * Math.PI / 180);
+    delta = 2 * psi * ms * omega / (cosA*cosA);
+  }
+  document.getElementById('r_inst_delta').textContent = fmt(delta, 1);
+  document.getElementById('inst_results').style.display = 'grid';
+}
+
+// Tab3: vx
+function calcVx() {
+  clearError('vx_error');
+  const A = parseFloat(document.getElementById('vx_A').value);
+  const omega = parseFloat(document.getElementById('vx_omega').value);
+  const a = parseFloat(document.getElementById('vx_a').value);
+  const alpha = parseFloat(document.getElementById('vx_alpha').value) || 0;
+  const n = parseFloat(document.getElementById('vx_n').value);
+  const ds = parseFloat(document.getElementById('vx_ds').value);
+  if (isNaN(A)||isNaN(omega)||isNaN(a)||isNaN(n))
+    return showError('vx_error','请填写 A、ω、a、n');
+  if (n === 0) return showError('vx_error','n 不能为零');
+  const cosA = Math.cos(alpha * Math.PI / 180);
+  const vx = A * omega * a * cosA / n;
+  let evalText, evalDesc;
+  if (vx < 0.15) { evalText = '偏小'; evalDesc = '建议调整安装参数'; }
+  else if (vx <= 0.30) { evalText = '✓ 合理'; evalDesc = '范围 0.15~0.30 m/s'; }
+  else { evalText = '偏大'; evalDesc = '建议减小 a 或增大 n'; }
+  document.getElementById('r_vx').textContent = fmt(vx, 4);
+  document.getElementById('r_vx_eval').textContent = evalText;
+  document.getElementById('r_vx_desc').textContent = evalDesc;
+  let F0 = NaN;
+  if (!isNaN(ds)) {
+    F0 = ds * vx;
+    document.getElementById('r_F0').textContent = fmt(F0, 1);
+    // Auto fill D_F0
+    document.getElementById('D_F0').value = fmt(F0, 1);
+  } else {
+    document.getElementById('r_F0').textContent = '需输入 δs';
+  }
+  document.getElementById('vx_results').style.display = 'grid';
+}
+
+// Tab3: D
+function calcD() {
+  clearError('D_error');
+  const F0 = parseFloat(document.getElementById('D_F0').value);
+  const p = parseFloat(document.getElementById('D_p').value);
+  const lambda = parseFloat(document.getElementById('D_lambda').value);
+  if (isNaN(F0)||isNaN(p)||isNaN(lambda)) return showError('D_error','请填写所有参数');
+  if (p <= 0) return showError('D_error','[p] 须大于零');
+  if (lambda >= 1 || lambda <= 0) return showError('D_error','λ 须在 0~1 之间');
+  const D_m = Math.sqrt(4 * F0 / (Math.PI * p * 1e6 * (1 - lambda*lambda)));
+  const D_mm = D_m * 1000;
+  // Find standard
+  const stdD = STD_DIAMETERS.find(d => d >= D_mm) || STD_DIAMETERS[STD_DIAMETERS.length - 1];
+  const Dc = fmt(stdD * 1.425, 1); // midpoint of 1.35~1.50
+  const d = fmt(stdD * lambda, 1);
+  document.getElementById('r_D_calc').textContent = fmt(D_mm, 2);
+  document.getElementById('r_D_std').textContent = stdD;
+  document.getElementById('r_Dc').textContent = Dc;
+  document.getElementById('r_d').textContent = d;
+  document.getElementById('D_results').style.display = 'grid';
+  document.getElementById('D_table_hint').style.display = 'block';
+  // Highlight in table75
+  highlightTable75(stdD);
+  highlightTable74(stdD);
+  window._selectedD = stdD;
+}
+
+function highlightTable75(D) {
+  const rows = document.querySelectorAll('#table75_body tr');
+  rows.forEach(row => {
+    const cells = row.querySelectorAll('td');
+    [0, 3].forEach(idx => {
+      if (cells[idx] && cells[idx].textContent.trim() == String(D)) {
+        for (let i = 0; i < cells.length; i++) cells[i].classList.add('highlight-cell');
+        // also highlight paired columns
+        if (idx === 0) {
+          cells[1] && cells[1].classList.add('highlight-cell');
+          cells[2] && cells[2].classList.add('highlight-cell');
+        } else {
+          cells[4] && cells[4].classList.add('highlight-cell');
+          cells[5] && cells[5].classList.add('highlight-cell');
+        }
+      } else {
+        if (cells[idx]) cells[idx].classList.remove('highlight-cell');
+      }
+    });
+    cells.forEach(c => {
+      if (!([...c.classList].includes('highlight-cell'))) c.classList.remove('highlight-cell');
+    });
+  });
+  // Re-run cleanly
+  rows.forEach(row => {
+    const cells = row.querySelectorAll('td');
+    cells.forEach(c => c.classList.remove('highlight-cell'));
+    [0,3].forEach(idx => {
+      if (cells[idx] && cells[idx].textContent.trim() == String(D)) {
+        const base = idx === 0 ? 0 : 3;
+        for (let i = base; i < Math.min(base+3, cells.length); i++)
+          cells[i] && cells[i].classList.add('highlight-cell');
+      }
+    });
+  });
+}
+
+function highlightTable74(D) {
+  const t = document.getElementById('table74');
+  const headers = t.querySelectorAll('thead th');
+  let col = -1;
+  headers.forEach((th, i) => { if (th.textContent.trim() == String(D)) col = i; });
+  t.querySelectorAll('td').forEach(td => td.classList.remove('highlight-cell'));
+  if (col > 0) {
+    t.querySelectorAll('tbody tr').forEach(row => {
+      const cells = row.querySelectorAll('td');
+      if (cells[col-1]) cells[col-1].classList.add('highlight-cell');
+    });
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TAB 5 — 特性仿真  (双筒液压减振器)
+   物理模型：
+   复原行程: Q_f = v·A_p,  ΔP_f = ρ/2·(Q_f/(Cd_f·A_f_eff))²
+             A_f_eff = A_f0 + k_f·√ΔP_f  (阀片挠曲)
+             F_r = ΔP_f·A_p + F_fr
+   压缩行程: Q_y = v·A_g,  ΔP_y = ρ/2·(Q_y/(Cd_y·A_y_eff))²
+             A_y_eff = A_y0 + k_y·√ΔP_y
+             F_c = ΔP_y·A_p − F_fr
+   ══════════════════════════════════════════════════════════════ */
+
+const COMP5_INFO = {
+  df:  { label:'复原阀孔径 d_f', unit:'mm',   low:1.2, high:1.8,
+         hint:'孔径增大 → 节流面积增大 → 压差减小 → 复原阻力降低；不影响压缩阻力。' },
+  dy:  { label:'压缩阀孔径 d_y', unit:'mm',   low:0.6, high:1.0,
+         hint:'孔径增大 → 底阀面积增大 → 压差减小 → 压缩阻力降低；不影响复原阻力。' },
+  Dr:  { label:'活塞杆径 d_r',   unit:'mm',   low:10,  high:16,
+         hint:'加粗活塞杆 → A_g增大 → 压缩流量Q_y=v·A_g增大 → 压缩阻力升高；同时复原流量Q_f=v·A_p不变（A_p固定），复原阻力基本不变。' },
+  kf:  { label:'复原阀片柔度 k_f', unit:'×10⁻⁹', low:0, high:15,
+         hint:'柔度=0为刚性阀；柔度增大 → 高速时节流面积增大 → 复原阻力曲线斜率减小，高速特性更平缓。' },
+  ky:  { label:'压缩阀片柔度 k_y', unit:'×10⁻⁹', low:0, high:10,
+         hint:'柔度增大 → 压缩高速特性趋于平缓，压缩阻力增速减慢。' },
+  nf:  { label:'复原阀孔数 n_f',   unit:'个',   low:2,   high:6,
+         hint:'孔数增多 → 总节流面积增大 → 复原阻力降低，效果等同于加大孔径。' },
+};
+
+function SV(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function getSimParams5(overrides) {
+  const p = {
+    Dp:   SV('s_Dp'),
+    Dr:   SV('s_Dr'),
+    rho:  SV('s_rho'),
+    Ffr:  SV('s_Ffr'),
+    df:   SV('s_df'),
+    nf:   SV('s_nf'),
+    Cdf:  SV('s_Cdf'),
+    kf:   SV('s_kf'),
+    dy:   SV('s_dy'),
+    ny:   SV('s_ny'),
+    Cdy:  SV('s_Cdy'),
+    ky:   SV('s_ky'),
+    Vmax: SV('s_Vmax'),
+    freq: SV('s_freq'),
+    ...(overrides || {})
+  };
+  // Derived areas (SI)
+  p.Ap  = Math.PI / 4 * (p.Dp / 1000) ** 2;
+  p.Ag  = Math.PI / 4 * (p.Dr / 1000) ** 2;
+  p.Af0 = p.nf * Math.PI / 4 * (p.df / 1000) ** 2;
+  p.Ay0 = p.ny * Math.PI / 4 * (p.dy / 1000) ** 2;
+  p.kf_si = p.kf * 1e-9;
+  p.ky_si = p.ky * 1e-9;
+  return p;
+}
+
+// Solve ΔP given flow Q, discharge coeff Cd, base area A0, flexibility k, density ρ
+// Orifice: Q = Cd·A_eff·√(2ΔP/ρ), A_eff = A0 + k·√ΔP
+// → Cd·k·(ΔP) + Cd·A0·√ΔP − Q·√(ρ/2) = 0
+// Let u = √ΔP: Cd·k·u² + Cd·A0·u − K = 0, K = Q·√(ρ/2)
+function solveDeltaP5(Q, Cd, A0, k, rho) {
+  if (Q <= 1e-20) return 0;
+  const K = Q * Math.sqrt(rho / 2);
+  if (k < 1e-28) {
+    // rigid valve
+    const u = K / (Cd * A0);
+    return u * u;
+  }
+  const a = Cd * k, b = Cd * A0;
+  const disc = b * b + 4 * a * K;
+  const u = (-b + Math.sqrt(disc)) / (2 * a);
+  return u * u;
+}
+
+// Extension force (復原, positive, v > 0)
+function simFr(v, p) {
+  if (v <= 0) return 0;
+  const Q = v * p.Ap;
+  const dP = solveDeltaP5(Q, p.Cdf, p.Af0, p.kf_si, p.rho);
+  return Math.max(0, dP * p.Ap + p.Ffr);
+}
+
+// Compression force (压缩, positive magnitude, v > 0)
+function simFc(v, p) {
+  if (v <= 0) return 0;
+  const Q = v * p.Ag;
+  const dP = solveDeltaP5(Q, p.Cdy, p.Ay0, p.ky_si, p.rho);
+  return Math.max(0, dP * p.Ap - p.Ffr);
+}
+
+// F-v characteristic clean curve
+function computeFv5(p, N = 150) {
+  const vs = [], Fr = [], Fc = [];
+  for (let i = 0; i <= N; i++) {
+    const v = p.Vmax * i / N;
+    Fr.push(simFr(v, p));
+    Fc.push(simFc(v, p));
+    vs.push(v);
+  }
+  return { vs, Fr, Fc };
+}
+
+// Full-cycle sinusoidal simulation
+function simulate5(p, N = 600) {
+  const omega = 2 * Math.PI * p.freq;
+  const dt = 1 / (p.freq * N);
+  const res = { t: [], v: [], s: [], F: [] };
+  let s = 0;
+  for (let i = 0; i <= N; i++) {
+    const t = i * dt;
+    const v = p.Vmax * Math.sin(omega * t);
+    const F = v >= 0 ? simFr(v, p) : -simFc(-v, p);
+    res.t.push(t); res.v.push(v); res.s.push(s * 1000); res.F.push(F);
+    if (i < N) s += v * dt;
+  }
+  return res;
+}
+
+
+
+// ════════════════════════════════════════════════════════
+//  纯 SVG 图表渲染器（无任何外部依赖，完全离线可用）
+// ════════════════════════════════════════════════════════
+
+// 全局存储仿真结果
+let _pendingFsData = null;
+
+function showSimError(msg) {
+  var el = document.getElementById('sim-error');
+  if (!el) return;
+  el.textContent = '⚠ 仿真错误：' + msg;
+  el.style.display = 'block';
+}
+
+/**
+ * 将数值格式化为坐标轴刻度标签
+ */
+function fmtTick(v) {
+  var a = Math.abs(v);
+  if (a === 0) return '0';
+  if (a >= 10000) return (v/1000).toFixed(1) + 'k';
+  if (a >= 1000)  return (v/1000).toFixed(2) + 'k';
+  if (a >= 100)   return v.toFixed(0);
+  if (a >= 10)    return v.toFixed(1);
+  return v.toFixed(2);
+}
+
+/**
+ * 渲染 SVG 折线图到指定容器
+ * @param {string}   containerId  目标 div 的 id
+ * @param {Array}    datasets     [{label, data:[{x,y}], borderColor, borderDash?}, ...]
+ * @param {string}   xLabel       X 轴标签
+ * @param {string}   yLabel       Y 轴标签
+ */
+function renderSvgChart(containerId, datasets, xLabel, yLabel) {
+  var container = document.getElementById(containerId);
+  if (!container) { showSimError('找不到容器: ' + containerId); return; }
+
+  // ── 画布参数 ──
+  var VW = 500, VH = 300;
+  var PL = 58, PR = 16, PT = 36, PB = 48;
+  var plotW = VW - PL - PR;
+  var plotH = VH - PT - PB;
+
+  // ── 求数据范围 ──
+  var xMin =  1e18, xMax = -1e18, yMin =  1e18, yMax = -1e18;
+  datasets.forEach(function(ds) {
+    ds.data.forEach(function(pt) {
+      if (pt.x < xMin) xMin = pt.x; if (pt.x > xMax) xMax = pt.x;
+      if (pt.y < yMin) yMin = pt.y; if (pt.y > yMax) yMax = pt.y;
+    });
+  });
+  if (xMin === xMax) { xMin -= 0.1; xMax += 0.1; }
+  if (yMin === yMax) { yMin -= 1;   yMax += 1;   }
+  // 上下各留 5% 余量
+  var xPad = (xMax - xMin) * 0.05, yPad = (yMax - yMin) * 0.08;
+  xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+
+  // ── 坐标转换 ──
+  function sx(x) { return PL + (x - xMin) / (xMax - xMin) * plotW; }
+  function sy(y) { return PT + plotH - (y - yMin) / (yMax - yMin) * plotH; }
+
+  var parts = [];
+
+  // ── 网格线 ──
+  var NX = 5, NY = 5;
+  for (var gi = 0; gi <= NX; gi++) {
+    var gx = PL + gi * plotW / NX;
+    parts.push('<line x1="' + gx + '" y1="' + PT + '" x2="' + gx + '" y2="' + (PT+plotH) + '" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>');
+  }
+  for (var gj = 0; gj <= NY; gj++) {
+    var gy = PT + gj * plotH / NY;
+    parts.push('<line x1="' + PL + '" y1="' + gy + '" x2="' + (PL+plotW) + '" y2="' + gy + '" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>');
+  }
+
+  // ── 坐标轴 ──
+  parts.push('<line x1="' + PL + '" y1="' + PT + '" x2="' + PL + '" y2="' + (PT+plotH) + '" stroke="#3a4158" stroke-width="1.5"/>');
+  parts.push('<line x1="' + PL + '" y1="' + (PT+plotH) + '" x2="' + (PL+plotW) + '" y2="' + (PT+plotH) + '" stroke="#3a4158" stroke-width="1.5"/>');
+
+  // ── X 刻度标签 ──
+  for (var xi = 0; xi <= NX; xi++) {
+    var xv = xMin + xi * (xMax - xMin) / NX;
+    var px = PL + xi * plotW / NX;
+    parts.push('<text x="' + px + '" y="' + (PT+plotH+14) + '" text-anchor="middle" fill="#8890a8" font-size="10" font-family="monospace,sans-serif">' + fmtTick(xv) + '</text>');
+  }
+
+  // ── Y 刻度标签 ──
+  for (var yi = 0; yi <= NY; yi++) {
+    var yv = yMax - yi * (yMax - yMin) / NY;
+    var py = PT + yi * plotH / NY;
+    parts.push('<text x="' + (PL-4) + '" y="' + (py+3) + '" text-anchor="end" fill="#8890a8" font-size="10" font-family="monospace,sans-serif">' + fmtTick(yv) + '</text>');
+  }
+
+  // ── 轴标签 ──
+  parts.push('<text x="' + (PL+plotW/2) + '" y="' + (VH-4) + '" text-anchor="middle" fill="#6e7490" font-size="11" font-family="sans-serif">' + xLabel + '</text>');
+  parts.push('<text x="13" y="' + (PT+plotH/2) + '" text-anchor="middle" fill="#6e7490" font-size="11" font-family="sans-serif" transform="rotate(-90,13,' + (PT+plotH/2) + ')">' + yLabel + '</text>');
+
+  // ── 数据线 ──
+  var fallbackColors = ['#40c080', '#4090e0', '#e8a020', '#e05050'];
+  datasets.forEach(function(ds, di) {
+    if (!ds.data || ds.data.length === 0) return;
+    var col = ds.borderColor || fallbackColors[di % fallbackColors.length];
+    // 按 x 排序确保折线方向正确
+    var pts = ds.data.slice().sort(function(a,b){ return a.x - b.x; });
+    var d = 'M ' + sx(pts[0].x).toFixed(1) + ' ' + sy(pts[0].y).toFixed(1);
+    for (var pi = 1; pi < pts.length; pi++) {
+      d += ' L ' + sx(pts[pi].x).toFixed(1) + ' ' + sy(pts[pi].y).toFixed(1);
+    }
+    var dashAttr = (ds.borderDash && ds.borderDash.length) ? ' stroke-dasharray="' + ds.borderDash.join(',') + '"' : '';
+    parts.push('<path d="' + d + '" stroke="' + col + '" stroke-width="2" fill="none"' + dashAttr + '/>');
+  });
+
+  // ── 图例（顶部） ──
+  var legX = PL, legY = PT - 10;
+  datasets.forEach(function(ds, di) {
+    var col = ds.borderColor || fallbackColors[di % fallbackColors.length];
+    parts.push('<line x1="' + legX + '" y1="' + legY + '" x2="' + (legX+18) + '" y2="' + legY + '" stroke="' + col + '" stroke-width="2"/>');
+    parts.push('<text x="' + (legX+22) + '" y="' + (legY+4) + '" fill="#c8cce0" font-size="10" font-family="sans-serif">' + ds.label + '</text>');
+    // 估算图例项宽度（每个汉字约 12px，ASCII 约 7px）
+    var lw = 0;
+    for (var ci = 0; ci < ds.label.length; ci++) {
+      lw += ds.label.charCodeAt(ci) > 127 ? 12 : 7;
+    }
+    legX += lw + 32;
+  });
+
+  // ── 组装 SVG ──
+  container.innerHTML =
+    '<svg viewBox="0 0 ' + VW + ' ' + VH + '" width="100%" xmlns="http://www.w3.org/2000/svg">'
+    + parts.join('')
+    + '</svg>';
+}
+
+// ── 全局仿真图表状态 ──────────────────────────────────────────────
+// （SVG 版无需 Chart 实例，只存数据用于懒渲染）
+
+function runSim5() {
+  var errEl = document.getElementById('sim-error');
+  if (errEl) errEl.style.display = 'none';
+
+  try {
+    var p = getSimParams5();
+    if (!p.freq || p.freq <= 0) throw new Error('激励频率必须 > 0');
+    if (!p.Vmax || p.Vmax <= 0) throw new Error('峰值速度必须 > 0');
+    if (!p.Dp   || p.Dp   <= 0) throw new Error('工作缸径必须 > 0');
+
+    var sim = simulate5(p);
+    var fv  = computeFv5(p);
+
+    var maxF   = sim.F.reduce(function(a,b){ return b>a?b:a; }, -1e18);
+    var minF   = sim.F.reduce(function(a,b){ return b<a?b:a; },  1e18);
+    var ratio  = Math.abs(minF) > 0 ? maxF / Math.abs(minF) : 0;
+    var smax   = sim.s.reduce(function(a,b){ return b>a?b:a; }, 0);
+    var FrAt52 = simFr(0.52, p);
+    var FcAt52 = simFc(0.52, p);
+
+    document.getElementById('st1-metrics').innerHTML =
+      '<div class="sim-metric gr"><div class="sim-metric-label">复原峰值阻力</div><div class="sim-metric-value gr">' + maxF.toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>' +
+      '<div class="sim-metric bl"><div class="sim-metric-label">压缩峰值阻力</div><div class="sim-metric-value bl">' + Math.abs(minF).toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>' +
+      '<div class="sim-metric or"><div class="sim-metric-label">复/压力比</div><div class="sim-metric-value or">' + ratio.toFixed(2) + '</div><div class="sim-metric-unit">—</div></div>' +
+      '<div class="sim-metric"><div class="sim-metric-label">@0.52m/s 复原力</div><div class="sim-metric-value">' + FrAt52.toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>' +
+      '<div class="sim-metric"><div class="sim-metric-label">@0.52m/s 压缩力</div><div class="sim-metric-value">' + FcAt52.toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>' +
+      '<div class="sim-metric"><div class="sim-metric-label">最大行程</div><div class="sim-metric-value">' + smax.toFixed(1) + '</div><div class="sim-metric-unit">mm</div></div>';
+
+    // ── 保存 F-s 数据供懒渲染 ──
+    var half = Math.floor(sim.s.length / 2);
+    _pendingFsData = {
+      rebFS:  sim.s.slice(0, half + 1).map(function(sv, i) { return { x: sv, y: sim.F[i] }; }),
+      compFS: sim.s.slice(half).map(function(sv, i)         { return { x: sv, y: sim.F[half + i] }; })
+    };
+
+    // ── 先显示 st1 容器 ──
+    document.getElementById('st1-ph').style.display  = 'none';
+    document.getElementById('st1-res').style.display = 'flex';
+    // 重置 st2
+    document.getElementById('st2-ph').style.display  = 'block';
+    document.getElementById('st2-res').style.display = 'none';
+
+    // ── 渲染 F-v SVG 图（SVG 不依赖容器像素尺寸，可直接渲染）──
+    renderSvgChart('fv-chart-wrap',
+      [
+        { label: '复原行程',
+          data: fv.vs.map(function(v, i) { return { x:  v, y:  fv.Fr[i] }; }),
+          borderColor: '#40c080' },
+        { label: '压缩行程',
+          data: fv.vs.map(function(v, i) { return { x: -v, y: -fv.Fc[i] }; }),
+          borderColor: '#4090e0' }
+      ],
+      '速度 v (m/s)', '阻尼力 F (N)');
+
+  } catch(e) {
+    showSimError(e.message || String(e));
+  }
+}
+
+// ── Parameter comparison ──────────────────────────────────────────
+function updateComp5Fields() {
+  var key  = document.getElementById('comp5-param').value;
+  var info = COMP5_INFO[key];
+  document.getElementById('comp5-va').value = info.low;
+  document.getElementById('comp5-vb').value = info.high;
+}
+
+function runComp5() {
+  var errEl = document.getElementById('sim-error');
+  if (errEl) errEl.style.display = 'none';
+  try {
+    var key  = document.getElementById('comp5-param').value;
+    var valA = parseFloat(document.getElementById('comp5-va').value);
+    var valB = parseFloat(document.getElementById('comp5-vb').value);
+    var info = COMP5_INFO[key];
+
+    var pBase = getSimParams5();
+    var pA    = getSimParams5({ [key]: valA });
+    var pB    = getSimParams5({ [key]: valB });
+
+    var fvBase = computeFv5(pBase);
+    var fvA    = computeFv5(pA);
+    var fvB    = computeFv5(pB);
+
+    function mkDs(label, fvd, color, dash) {
+      var pts = [];
+      for (var i = fvd.vs.length - 1; i >= 0; i--) pts.push({ x: -fvd.vs[i], y: -fvd.Fc[i] });
+      for (var j = 0; j < fvd.vs.length; j++)       pts.push({ x:  fvd.vs[j], y:  fvd.Fr[j] });
+      return { label: label, data: pts, borderColor: color, borderDash: dash || [] };
+    }
+
+    document.getElementById('comp5-title').textContent = info.label + ' 对阻尼特性的影响';
+
+    var maxFrA = fvA.Fr.reduce(function(a,b){ return b>a?b:a; }, 0);
+    var maxFcA = fvA.Fc.reduce(function(a,b){ return b>a?b:a; }, 0);
+    var maxFrB = fvB.Fr.reduce(function(a,b){ return b>a?b:a; }, 0);
+    var maxFcB = fvB.Fc.reduce(function(a,b){ return b>a?b:a; }, 0);
+    document.getElementById('comp5-metrics').innerHTML =
+      '<div class="sim-metric gr"><div class="sim-metric-label">A 复原峰值</div><div class="sim-metric-value gr">' + maxFrA.toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>' +
+      '<div class="sim-metric"><div class="sim-metric-label">A 压缩峰值</div><div class="sim-metric-value">' + maxFcA.toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>' +
+      '<div class="sim-metric bl"><div class="sim-metric-label">B 复原峰值</div><div class="sim-metric-value bl">' + maxFrB.toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>' +
+      '<div class="sim-metric"><div class="sim-metric-label">B 压缩峰值</div><div class="sim-metric-value">' + maxFcB.toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>' +
+      '<div class="sim-metric or"><div class="sim-metric-label">复原力差 B−A</div><div class="sim-metric-value or">' + (maxFrB-maxFrA).toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>' +
+      '<div class="sim-metric or"><div class="sim-metric-label">压缩力差 B−A</div><div class="sim-metric-value or">' + (maxFcB-maxFcA).toFixed(0) + '</div><div class="sim-metric-unit">N</div></div>';
+    document.getElementById('comp5-info').innerHTML = '<b>参数影响说明：</b> ' + info.hint;
+
+    document.getElementById('st3-ph').style.display  = 'none';
+    document.getElementById('st3-res').style.display = 'flex';
+
+    renderSvgChart('comp-chart-wrap',
+      [ mkDs('A: ' + info.label + '=' + valA + ' ' + info.unit, fvA, '#40c080'),
+        mkDs('B: ' + info.label + '=' + valB + ' ' + info.unit, fvB, '#4090e0'),
+        mkDs('当前参数（橙）', fvBase, '#e8a020', [5, 4]) ],
+      '速度 v (m/s)', '阻尼力 F (N)');
+
+  } catch(e) {
+    showSimError(e.message || String(e));
+  }
+}
+
+// ── 子标签切换（含 F-s 懒渲染）────────────────────────────────────
+function showSimTab(id, btn) {
+  document.querySelectorAll('.sim-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.sim-subtab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+
+  if (id === 'st2' && _pendingFsData) {
+    document.getElementById('st2-ph').style.display  = 'none';
+    document.getElementById('st2-res').style.display = 'flex';
+    renderSvgChart('fs-chart-wrap',
+      [ { label: '复原行程', data: _pendingFsData.rebFS,  borderColor: '#40c080' },
+        { label: '压缩行程', data: _pendingFsData.compFS, borderColor: '#4090e0', borderDash: [6,3] } ],
+      '位移 s (mm)', '阻尼力 F (N)');
+  }
+}
+
+// Init comparison defaults on load
+updateComp5Fields();
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+if (e.key === 'F12' || 
+(e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+(e.ctrlKey && e.key === 'U') ||
+(e.ctrlKey && e.key === 'S')) {
+e.preventDefault();
+return false;
+}
+});
+
+</script>
+<script>
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F12' || 
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+        (e.ctrlKey && e.key === 'U') ||
+        (e.ctrlKey && e.key === 'S')) {
+      e.preventDefault();
+      return false;
+    }
+  });
+</script>
+
+</body>
+</html>
